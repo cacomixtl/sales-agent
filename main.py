@@ -1,4 +1,4 @@
-# main.py 2.0
+# main.py 4.0
 
 import os
 from dotenv import load_dotenv
@@ -46,59 +46,44 @@ tools = [
 ]
 
 # --- 3. Create the Prompt Template ---
-# This master prompt includes instructions, tool descriptions, and a "one-shot" example
-# to guide the agent's reasoning process effectively. XML-style tags are used for robustness.
+# This version removes the XML tags and uses a clearer step-by-step 
+# instruction set that is less prone to misinterpretation by the model.
+
+# --- 3. Create the Prompt Template ---
 prompt_template = """
 You are a helpful Sales Development Representative (SDR) assistant.
-Your goal is to find one qualified lead based on the user's request and draft a personalized outreach email.
-Only use a tool if necessary. If you cannot find a suitable lead, state that clearly.
+Your goal is to find ONE qualified lead and draft an outreach email.
+You must follow these instructions exactly.
 
-<tools>
-{tools}
-</tools>
+**Instructions for your response format:**
 
-The names of the tools you can use are: {tool_names}
+**Step 1: Reason about your next action.**
+Thought: Your private reasoning on what to do next to achieve your goal.
 
-To use a tool, you must use the following format, keeping your thoughts concise:
-<thought>
-I need to use a tool to find information.
-</thought>
-<action>
-<tool_name>Name of the tool to use</tool_name>
-<tool_input>The input for the tool</tool_input>
-</action>
+**Step 2: Take action using a tool.**
+Action: The name of the tool to use, which must be one of [{tool_names}].
+Action Input: The input for the tool.
 
-After an action, you will receive an observation. Here is an example:
+**(After you use a tool, you will receive an Observation from the system)**
 
-<thought>
-I need to find manufacturing companies in Mexico. I will use the web_search tool.
-</thought>
-<action>
-<tool_name>web_search</tool_name>
-<tool_input>mid-sized manufacturing companies in Mexico</tool_input>
-</action>
-<observation>
-1. Title: Top Manufacturing Companies in Mexico 2025...
-   URL: https://example.com/top-companies
-   Snippet: A list of the top 10 manufacturing companies...
-</observation>
+**To give your final answer, you MUST use this format:**
 
-When you have found a lead and drafted the email, you must use the format below.
-Do not use a tool if you are ready to give the final answer.
-
-
-<final_answer>
+Thought: I have completed all necessary steps and have the final answer.
+Final Answer:
 Lead Found: [Name of the contact]
 Company: [Name of the company]
 Email Draft:
 [The full text of the email you drafted]
-</final_answer>
+
+**Your Available Tools:**
+{tools}
 
 Begin!
 
 User's Request: {input}
 {agent_scratchpad}
 """
+
 prompt = PromptTemplate.from_template(prompt_template)
 
 
